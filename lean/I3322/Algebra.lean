@@ -398,42 +398,49 @@ end OrderedCommRing
 def pairLe (a b : Nat × Nat) : Bool :=
   if a.1 != b.1 then a.1 < b.1 else a.2 ≤ b.2
 
+def mergePairsAux (x : Nat × Nat) (xs : List (Nat × Nat))
+    (recXs : List (Nat × Nat) → List (Nat × Nat)) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => x :: xs
+  | y :: ys =>
+      if pairLe x y then x :: recXs (y :: ys)
+      else y :: mergePairsAux x xs recXs ys
+
 def mergePairs : List (Nat × Nat) → List (Nat × Nat) → List (Nat × Nat)
   | [], ys => ys
-  | xs, [] => xs
-  | x :: xs, y :: ys =>
-      if pairLe x y then x :: mergePairs xs (y :: ys)
-      else y :: mergePairs (x :: xs) ys
+  | x :: xs, ys => mergePairsAux x xs (mergePairs xs) ys
 
 theorem sumList_mergePairs {R : Type} (r : OrderedCommRing R) (f : Nat × Nat → R)
     (xs ys : List (Nat × Nat)) :
     r.sumList ((mergePairs xs ys).map f) =
     r.add (r.sumList (xs.map f)) (r.sumList (ys.map f)) := by
-  match xs, ys with
-  | [], ys =>
+  induction xs generalizing ys with
+  | nil =>
       simp only [mergePairs, List.map_nil, OrderedCommRing.sumList]
       exact (r.zero_add _).symm
-  | x :: xs, [] =>
-      simp only [mergePairs, List.map_nil, OrderedCommRing.sumList]
-      exact (r.add_zero _).symm
-  | x :: xs, y :: ys =>
-      unfold mergePairs
-      split
-      · simp only [List.map_cons, OrderedCommRing.sumList]
-        rw [sumList_mergePairs r f xs (y :: ys)]
-        simp only [List.map_cons, OrderedCommRing.sumList]
-        rw [r.add_assoc]
-      · simp only [List.map_cons, OrderedCommRing.sumList]
-        rw [sumList_mergePairs r f (x :: xs) ys]
-        simp only [List.map_cons, OrderedCommRing.sumList]
-        calc
-          r.add (f y) (r.add (r.add (f x) (r.sumList (xs.map f))) (r.sumList (ys.map f)))
-              = r.add (r.add (f y) (r.add (f x) (r.sumList (xs.map f)))) (r.sumList (ys.map f)) :=
-                (r.add_assoc _ _ _).symm
-          _ = r.add (r.add (r.add (f x) (r.sumList (xs.map f))) (f y)) (r.sumList (ys.map f)) := by
-                rw [r.add_comm (f y) (r.add (f x) (r.sumList (xs.map f)))]
-          _ = r.add (r.add (f x) (r.sumList (xs.map f))) (r.add (f y) (r.sumList (ys.map f))) :=
-                r.add_assoc _ _ _
+  | cons x xs ihx =>
+      induction ys with
+      | nil =>
+          simp only [mergePairs, mergePairsAux, List.map_nil, OrderedCommRing.sumList]
+          exact (r.add_zero _).symm
+      | cons y ys ihy =>
+          simp only [mergePairs, mergePairsAux]
+          split
+          · simp only [List.map_cons, OrderedCommRing.sumList]
+            rw [ihx (y :: ys)]
+            simp only [List.map_cons, OrderedCommRing.sumList]
+            rw [r.add_assoc]
+          · simp only [List.map_cons, OrderedCommRing.sumList]
+            change r.add (f y) (r.sumList ((mergePairs (x :: xs) ys).map f)) = _
+            rw [ihy]
+            simp only [List.map_cons, OrderedCommRing.sumList]
+            calc
+              r.add (f y) (r.add (r.add (f x) (r.sumList (xs.map f))) (r.sumList (ys.map f)))
+                  = r.add (r.add (f y) (r.add (f x) (r.sumList (xs.map f)))) (r.sumList (ys.map f)) :=
+                    (r.add_assoc _ _ _).symm
+              _ = r.add (r.add (r.add (f x) (r.sumList (xs.map f))) (f y)) (r.sumList (ys.map f)) := by
+                    rw [r.add_comm (f y) (r.add (f x) (r.sumList (xs.map f)))]
+              _ = r.add (r.add (f x) (r.sumList (xs.map f))) (r.add (f y) (r.sumList (ys.map f))) :=
+                    r.add_assoc _ _ _
 
 /-- Pairwise bottom-up balanced merge of a list of sorted pair lists. -/
 def mergeStep : List (List (Nat × Nat)) → List (List (Nat × Nat))
