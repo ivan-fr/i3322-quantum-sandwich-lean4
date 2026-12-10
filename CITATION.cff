@@ -8,6 +8,18 @@ authors:
     affiliation: "Independent Researcher"
     orcid: "https://orcid.org/0009-0004-4124-1465"
 repository-code: "https://github.com/ivan-fr/i3322-quantum-sandwich-lean4"
+doi: "10.5281/zenodo.25068509"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25068509"
+    description: "Zenodo version DOI"
+  - type: doi
+    value: "10.5281/zenodo.25068508"
+    description: "Zenodo concept DOI"
+  - type: other
+    value: "hexagon:2612.01128"
+    description: "HexagonMath preprint identifier"
+date-released: "2026-12-10"
 license: MIT
 keywords:
   - "I3322 Bell inequality"

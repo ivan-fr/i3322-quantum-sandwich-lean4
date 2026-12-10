@@ -1,8 +1,12 @@
 # I_3322 Twelve-Digit Pure-Kernel Lean 4 Quantum Sandwich
 
 [![CI](https://github.com/ivan-fr/i3322-quantum-sandwich-lean4/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/i3322-quantum-sandwich-lean4/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25068509.svg)](https://doi.org/10.5281/zenodo.25068509)
+[![HexagonMath](https://img.shields.io/badge/HexagonMath-2612.01128-purple.svg)](https://hexagonmath.org/2612.01128)
+[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-blue.svg)](paper/main.pdf)
 
-**Author:** Ivan Besevic (Independent Researcher, ORCID [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))
+**Author:** Ivan Besevic (Independent Researcher, ORCID [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))  
+**Archive & Preprint:** Zenodo [`10.5281/zenodo.25068509`](https://zenodo.org/records/25068509) (Concept DOI [`10.5281/zenodo.25068508`](https://doi.org/10.5281/zenodo.25068508)) | HexagonMath [`hexagon:2612.01128`](https://hexagonmath.org/2612.01128) | [paper/main.pdf](paper/main.pdf)
 
 This repository contains a **zero-Mathlib, zero-`sorry`, zero-`native_decide`, pure-kernel Lean 4.36.0** formal proof and an independent **zero-float Python 3 standard-library verifier** establishing a **12-digit exact rational two-sided quantum sandwich** for the Collins–Gisin $I_{3322}$ Bell inequality across ALL finite- and infinite-dimensional commuting-operator Hilbert spaces ($\mathcal{C}_{qc}$):
 
