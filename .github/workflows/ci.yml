@@ -106,7 +106,7 @@ jobs:
           OUT=$(lake env lean CheckAxioms.lean 2>&1)
           echo "$OUT"
           for thm in i3322_lower_bound i3322_cqc_upper_bound i3322_cqc_upper_bound_decimal i3322_sandwich_width i3322_quantum_sandwich; do
-            echo "$OUT" | grep -q "'I3322.${thm}' depends on axioms:" || { echo "Missing axiom line for ${thm}"; exit 1; }
+            echo "$OUT" | grep -Eq "^'I3322\.${thm}' (depends on axioms: \[propext, Classical\.choice, Quot\.sound\]|does not depend on any axioms)$" || { echo "Unexpected axiom line for ${thm}"; exit 1; }
           done
           if echo "$OUT" | grep -E "sorryAx|ofReduceBool|trustCompiler|error:"; then
             echo "FORBIDDEN AXIOM OR ERROR DETECTED!"
