@@ -1,0 +1,134 @@
+name: Verify I_3322 Quantum Sandwich
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-python:
+    name: Zero-Float Python Stdlib Verifier & SHA-256
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify SHA-256 and exact rational certificates
+        run: python3 python/verify_i3322.py
+
+  lean-core:
+    name: Lean 4.36.0 Core & Lower Bound
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd lean && "$HOME/.elan/bin/lean" --version
+      - name: Build core theory, LowerBound (d=501), and UpperData
+        working-directory: lean
+        run: |
+          lake build I3322.Algebra I3322.Soundness I3322.RatQ I3322.FiniteStrategy I3322.LowerBound I3322.UpperData
+      - name: Upload core build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-core-build
+          path: lean/.lake/build
+          retention-days: 1
+
+  lean-shards:
+    name: Lean 4.36.0 Upper Shard ${{ matrix.shard }}
+    needs: lean-core
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09",
+                "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd lean && "$HOME/.elan/bin/lean" --version
+      - name: Download core build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-core-build
+          path: lean/.lake/build
+      - name: Build pure-kernel Shard${{ matrix.shard }}
+        working-directory: lean
+        run: |
+          lake build I3322.UpperShards.Shard${{ matrix.shard }}
+      - name: Upload shard ${{ matrix.shard }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-shard-${{ matrix.shard }}
+          path: |
+            lean/.lake/build/lib/lean/I3322/UpperShards/Shard${{ matrix.shard }}.*
+            lean/.lake/build/ir/I3322/UpperShards/Shard${{ matrix.shard }}.*
+          retention-days: 1
+
+  lean-assemble-and-audit:
+    name: Lean 4.36.0 Master Assembly & Strict Axiom Audit
+    needs: [lean-core, lean-shards]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd lean && "$HOME/.elan/bin/lean" --version
+      - name: Download core build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-core-build
+          path: lean/.lake/build
+      - name: Download all 20 shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lean-shard-*
+          merge-multiple: true
+          path: lean/.lake/build
+      - name: Build UpperBound, Main, I3322, and CheckAxioms
+        working-directory: lean
+        run: |
+          lake build I3322 CheckAxioms
+      - name: Run strict axiom audit (ZERO sorryAx, ZERO native_decide / ofReduceBool)
+        working-directory: lean
+        run: |
+          OUT=$(lake env lean CheckAxioms.lean 2>&1)
+          echo "$OUT"
+          for thm in i3322_lower_bound i3322_cqc_upper_bound i3322_cqc_upper_bound_decimal i3322_sandwich_width i3322_quantum_sandwich; do
+            echo "$OUT" | grep -q "'I3322.${thm}' depends on axioms:" || { echo "Missing axiom line for ${thm}"; exit 1; }
+          done
+          if echo "$OUT" | grep -E "sorryAx|ofReduceBool|trustCompiler|error:"; then
+            echo "FORBIDDEN AXIOM OR ERROR DETECTED!"
+            exit 1
+          fi
+          echo "[PASS] Strict pure-kernel axiom audit passed!"
+
+  paper-pdf:
+    name: LaTeX Paper Compilation Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pure 7-bit ASCII in paper/main.tex
+        run: |
+          python3 -c '
+          data = open("paper/main.tex", "rb").read()
+          bad = [b for b in data if b >= 128]
+          assert not bad, f"Found {len(bad)} non-ASCII bytes in paper/main.tex"
+          print("[PASS] paper/main.tex is pure 7-bit ASCII.")
+          '
+      - name: Install tectonic and compile paper/main.tex
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          ./tectonic paper/main.tex
+          test -s paper/main.pdf

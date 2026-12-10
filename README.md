@@ -1,0 +1,79 @@
+# I_3322 Twelve-Digit Pure-Kernel Lean 4 Quantum Sandwich
+
+[![CI](https://github.com/ivan-fr/i3322-quantum-sandwich-lean4/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/i3322-quantum-sandwich-lean4/actions/workflows/ci.yml)
+
+**Author:** Ivan Besevic (Independent Researcher, ORCID [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))
+
+This repository contains a **zero-Mathlib, zero-`sorry`, zero-`native_decide`, pure-kernel Lean 4.36.0** formal proof and an independent **zero-float Python 3 standard-library verifier** establishing a **12-digit exact rational two-sided quantum sandwich** for the Collins–Gisin $I_{3322}$ Bell inequality across ALL finite- and infinite-dimensional commuting-operator Hilbert spaces ($\mathcal{C}_{qc}$):
+
+$$
+\frac{2508753845139523}{10^{16}}
+\;\le\; \beta_Q(I_{3322})
+\;\le\; \beta_{\mathcal{C}_{qc}}(I_{3322})
+\;\le\; \frac{2797354013334861887221413922149170556330303}{11150372599265311570767859136324180752990208}
+$$
+
+Numerically:
+
+```text
+0.2508753845139523  <=  beta_Q(I_3322)  <=  beta_{C_qc}(I_3322)  <=  0.2508753845157764
+```
+
+- **Certified sandwich width:** $1.824054 \times 10^{-12}$ ($< 1.825 \times 10^{-12}$, locking **12 exact decimal digits**: `0.25087538451...`).
+- **Lower bound:** Explicit $d = 501$ real-symmetric bipartite quantum strategy in $\mathbb{Q}^{501} \otimes \mathbb{Q}^{501}$ ($B_x = A_x$, $A_x^T = A_x$, $A_x^2 = I_{501}$) constructed from 250 exact rational Pythagorean $2 \times 2$ reflection blocks and an anti-diagonal palindrome state.
+- **Upper bound:** Exact rational Full NPA Level 4 non-commutative sum-of-squares (NC-SOS) identity ($N = 244$, $D_4$ order-8 Wedderburn blocks $[31, 30, 26, 35, 61]$, 4,492 canonical moments, 7,540 reduced words, common scale $2^{145}$, 102 positive primary squares + 3,794 positive 2-term diagonally-dominant squares, identically zero integer residual).
+- **Floating-point unsoundness note:** Standard IEEE-754 `f64` primal-dual SDP solvers fail soundly at Full NPA Level 4, returning an invalid dual bound `0.2508749618` that drops $4.2 \times 10^{-7}$ *below* the certified finite-dimensional quantum lower bound. Our proof eliminates floating-point trust completely.
+
+## Repository Layout
+
+| Path | Description |
+| --- | --- |
+| `data/i3322_lower_strategy.json` | Exact rational $d = 501$ Pythagorean block-chain quantum strategy witness |
+| `data/i3322_upper_nc_sos.json` | Exact rational Full NPA Level 4 NC-SOS upper-bound certificate |
+| `data/SHA256SUMS` | SHA-256 cryptographic checksums for all certificate files |
+| `python/verify_i3322.py` | Standalone zero-float verifier using strictly the Python 3 standard library |
+| `lean/I3322/Algebra.lean` | Non-commutative $*$-algebra, `QuantumState`, `CTrie`, `dot3`, and `mergeAll` |
+| `lean/I3322/Soundness.lean` | Universal $\mathcal{C}_{qc}$ NC-SOS soundness proof (`master_cqc_upper_bound`) |
+| `lean/I3322/RatQ.lean` | Zero-Mathlib exact rational field `RatQ` implementing `OrderedCommRing` |
+| `lean/I3322/FiniteStrategy.lean` | Finite-dimensional quantum strategy bridge (`toQuantumState` + tridiagonal reduction) |
+| `lean/I3322/LowerBound.lean` | Pure-kernel $d = 501$ lower bound (`i3322_lower_bound`) |
+| `lean/I3322/UpperData.lean` | Full NPA Level 4 basis trie, primary square columns, and identity moment |
+| `lean/I3322/UpperShards/Shard00..19.lean` | 20 cell-balanced parallel `decide +kernel` shards (1,482–1,483 cells each) |
+| `lean/I3322/UpperBound.lean` | Assembly of all 20 shards (`i3322_cqc_upper_bound`) |
+| `lean/I3322/Main.lean` | Combined master sandwich theorem (`i3322_quantum_sandwich`) |
+| `lean/CheckAxioms.lean` | Strict `#print axioms` audit on all master theorems |
+| `paper/main.tex`, `paper/main.pdf` | Preprint documenting the construction, `f64` failure, and formal proof |
+
+## Quick Verification
+
+### 1. Independent Zero-Float Python 3 Standard-Library Verifier
+
+```bash
+python3 python/verify_i3322.py
+```
+
+Verifies SHA-256 checksums, explicitly constructs all $501 \times 501$ exact `Fraction` matrices to verify $A_x^T = A_x$, $A_x^2 = I_{501}$, and the full tensor-product Rayleigh quotient, and independently expands all 3,896 NC-SOS squares across all 7,540 reduced words with zero residual.
+
+### 2. Pure-Kernel Lean 4.36.0 Verification (Zero Mathlib)
+
+Requires `elan` / Lean `v4.36.0` (automatically selected via `lean/lean-toolchain`):
+
+```bash
+cd lean
+lake build I3322 CheckAxioms
+lake env lean CheckAxioms.lean
+```
+
+Every master theorem (`i3322_lower_bound`, `i3322_cqc_upper_bound`, `i3322_cqc_upper_bound_decimal`, `i3322_sandwich_width`, `i3322_quantum_sandwich`) depends strictly on the standard Lean 4 kernel axioms:
+
+```text
+[propext, Classical.choice, Quot.sound]
+```
+
+## Acknowledgments
+
+The author acknowledges the use of Google Gemini Neon for assistance with formalization engineering, certificate structuring, and verification workflows.
+
+## Citation & License
+
+See `CITATION.cff` for citation metadata and `LICENSE` (MIT).

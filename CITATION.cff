@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this formally verified quantum sandwich for the I_3322 Bell inequality, please cite it as below."
+title: "A Pure-Kernel Lean 4 Two-Sided Quantum Sandwich for the I_3322 Bell Inequality"
+type: software
+authors:
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+repository-code: "https://github.com/ivan-fr/i3322-quantum-sandwich-lean4"
+license: MIT
+keywords:
+  - "I3322 Bell inequality"
+  - "quantum nonlocality"
+  - "NPA hierarchy"
+  - "non-commutative sum of squares"
+  - "Lean 4"
+  - "formal verification"
+  - "Pythagorean quantum strategy"

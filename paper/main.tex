@@ -1,0 +1,330 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{A Twelve-Digit Pure-Kernel Lean 4 Quantum Sandwich\\for the $I_{3322}$ Bell Inequality}
+
+\author{Ivan Besevic\\
+\small Independent Researcher\\
+\small ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Collins--Gisin $I_{3322}$ Bell inequality is the simplest bipartite two-outcome Bell inequality whose maximal quantum violation requires infinite-dimensional Hilbert spaces, and its exact quantum supremum $\beta_Q(I_{3322})$ remains an open mathematical constant.
+We establish a formally verified, two-sided exact rational quantum sandwich
+\begin{align*}
+  \frac{2508753845139523}{10^{16}}
+  &\;\le\; \beta_Q(I_{3322})
+  \;\le\; \beta_{\mathcal{C}_{qc}}(I_{3322}) \\
+  &\;\le\; \frac{2797354013334861887221413922149170556330303}{11150372599265311570767859136324180752990208},
+\end{align*}
+numerically $0.2508753845139523 \le \beta_Q(I_{3322}) \le \beta_{\mathcal{C}_{qc}}(I_{3322}) \le 0.2508753845157764$, with certified width $1.824054 \times 10^{-12}$, locking the first twelve decimal digits ($0.25087538451\dots$) unconditionally across all finite- and infinite-dimensional commuting-operator Hilbert spaces.
+The lower bound is realized by an explicit $501$-dimensional real-symmetric bipartite quantum strategy in $\mathbb{Q}^{501} \otimes \mathbb{Q}^{501}$ constructed from $250$ exact rational Pythagorean $2\times 2$ reflection blocks ($A_x^T = A_x$, $A_x^2 = I_{501}$, $B_y = A_y$) and an anti-diagonal palindrome state.
+The upper bound is certified by an exact rational non-commutative sum-of-squares (NC-SOS) identity at full Navascu\'es--Pironio--Ac\'in (NPA) Level~4 ($N = 244$, $4{,}492$ canonical moments, $7{,}540$ reduced words), extracted via order-$8$ dihedral ($D_4$) Wedderburn block-diagonalization, $106$-bit extended-precision primal-dual interior-point optimization, and exact dyadic $LDL^T$ rationalization at common scale $2^{145}$ using $102$ primary squares and $3{,}794$ two-term diagonally-dominant squares with identically zero integer residual.
+We also document that standard IEEE-754 double-precision (\texttt{f64}) SDP solvers fail soundly at NPA Level~4, returning a dual bound $0.2508749618$ that falls strictly below the true quantum value by $4.2 \times 10^{-7}$.
+The complete two-sided proof is machine-checked inside the pure Lean~4.36.0 kernel with zero external dependencies (no Mathlib), zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, alongside an independent zero-float Python standard-library verifier.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Bell inequalities separate local hidden-variable correlations from quantum correlations achievable by spatially separated observers~\cite{CollinsGisin2004}.
+While the Clauser--Horne--Shimony--Holt (CHSH) inequality is saturated by a single two-qubit singlet state, Collins and Gisin~\cite{CollinsGisin2004} introduced the minimal three-setting, two-outcome bipartite facet inequality $I_{3322}$, whose quantum behavior is dramatically richer.
+P\'al and V\'ertesi~\cite{PalVertesi2010} produced a sequence of staggered block-chain quantum strategies whose violations converge numerically toward $\approx 0.2508753845\dots$ and conjectured that no finite-dimensional Hilbert space attains the supremum $\beta_Q(I_{3322})$.
+This infinite-dimensionality conjecture was recently resolved in the affirmative~\cite{Pauwels2026}, yet an exact closed-form expression for $\beta_Q(I_{3322})$ remains unknown.
+
+To bound quantum violations from above in arbitrary finite- and infinite-dimensional Hilbert spaces, Navascu\'es, Pironio, and Ac\'in~\cite{NPA2007,NPA2008} introduced the NPA semidefinite programming (SDP) hierarchy for the commuting-operator correlation set $\mathcal{C}_{qc}$, which contains all tensor-product quantum correlations $\mathcal{C}_q$~\cite{JNVWY2020}.
+Published numerical NPA upper bounds for $I_{3322}$ reach $\approx 0.25093972$ at Level~2, $\approx 0.2508755620$ at Level~3, and $\approx 0.2508753845$ at Level~4.
+However, at the $10^{-8}$--$10^{-12}$ precision scale of NPA Level~4, floating-point SDP solvers are neither formally sound nor even numerically trustworthy: as we demonstrate in Section~\ref{sec:unsound}, standard IEEE-754 \texttt{f64} dual solutions actually drop \emph{below} the achievable finite-dimensional quantum violation.
+
+In this work, we eliminate floating-point trust entirely by constructing and formally verifying both sides of a twelve-digit exact rational sandwich for $I_{3322}$ inside the pure kernel of Lean~4.36.0~\cite{Lean4} with zero external library dependencies.
+
+\subsection{Symmetric Correlation Form of $I_{3322}$}
+
+Let $A_0, A_1, A_2$ and $B_0, B_1, B_2$ be self-adjoint dichotomic observables ($A_x^\dagger = A_x$, $A_x^2 = \mathbf{1}$, $B_y^\dagger = B_y$, $B_y^2 = \mathbf{1}$) acting on a Hilbert space $\mathcal{H}$ and satisfying the commuting-operator locality relations $[A_x, B_y] = 0$ for all $x, y \in \{0, 1, 2\}$.
+Writing projectors as $P_x = (\mathbf{1} + A_x)/2$ and $Q_y = (\mathbf{1} + B_y)/2$, the Collins--Gisin $I_{3322}$ operator takes the exact symmetric correlation form
+\begin{equation}
+\label{eq:i3322}
+  I_{3322}^{\mathrm{sym}}
+  = -\mathbf{1} + \frac{1}{4}\Bigl(
+      -A_0 - A_1 - B_0 - B_1
+      - A_0 B_0 - A_0 B_1 - A_0 B_2
+      - A_1 B_0 - A_1 B_1 + A_1 B_2
+      - A_2 B_0 + A_2 B_1
+    \Bigr).
+\end{equation}
+The local classical maximum of~\eqref{eq:i3322} is $0$, the two-qubit maximum is $1/4 = 0.25$, and the infinite-dimensional quantum supremum satisfies $\beta_Q(I_{3322}) > 1/4$.
+
+\begin{theorem}[Certified Twelve-Digit Quantum Sandwich for $I_{3322}$]
+\label{thm:main}
+Let $\beta_Q(I_{3322})$ denote the supremum of $\langle \psi | I_{3322}^{\mathrm{sym}}(A \otimes B) | \psi \rangle$ over all finite-dimensional tensor-product quantum strategies, and let $\beta_{\mathcal{C}_{qc}}(I_{3322})$ denote the supremum of $\omega(I_{3322}^{\mathrm{sym}})$ over all states $\omega$ on the commuting-operator $*$-algebra generated by self-adjoint involutions $A_0, A_1, A_2, B_0, B_1, B_2$ with $[A_x, B_y] = 0$.
+Then
+\begin{equation}
+\label{eq:sandwich}
+  \beta_{\mathrm{lo}}
+  \;\le\; \beta_Q(I_{3322})
+  \;\le\; \beta_{\mathcal{C}_{qc}}(I_{3322})
+  \;\le\; \beta_{\mathrm{hi}},
+\end{equation}
+where
+\begin{align*}
+  \beta_{\mathrm{lo}} &= \frac{2508753845139523}{10^{16}} = 0.2508753845139523, \\
+  \beta_{\mathrm{hi}} &= \frac{2797354013334861887221413922149170556330303}{11150372599265311570767859136324180752990208} \\
+                      &= 0.2508753845157763\dots < \frac{2508753845157764}{10^{16}},
+\end{align*}
+and the exact sandwich width satisfies $\beta_{\mathrm{hi}} - \beta_{\mathrm{lo}} < 1.825 \times 10^{-12}$.
+\end{theorem}
+
+\section{Floating-Point Unsoundness of Standard SDP Solvers at NPA Level 4}
+\label{sec:unsound}
+
+Before describing our exact rational proof, we highlight a critical numerical pathology encountered when computing NPA Level~4 bounds in standard IEEE-754 \texttt{f64} arithmetic.
+Even after exact $D_4$ symmetry reduction (Section~\ref{sec:upper}), the NPA Level~4 moment matrix is severely ill-conditioned near the boundary of the quantum set, with trailing positive eigenvalues around $10^{-13}$ and near-null algebraic relations among degree-$4$ operator products.
+
+Table~\ref{tab:unsound} compares the primal-dual interior-point SDP dual objective computed in standard $53$-bit \texttt{f64} arithmetic against $106$-bit double-double extended precision across five NPA relaxations of $I_{3322}$.
+
+\begin{table}[h]
+\centering
+\caption{Comparison of $D_4$-reduced NPA relaxations for $I_{3322}$ solved in standard IEEE-754 \texttt{f64} vs.\ $106$-bit extended precision. Entries marked \textbf{UNSOUND} violate the certified finite-dimensional quantum lower bound $\beta_{\mathrm{lo}} = 0.2508753845139523$.}
+\label{tab:unsound}
+\smallskip
+{\small
+\begin{tabular}{@{}lrrccc@{}}
+\toprule
+NPA Level & $N$ & Orbits & \texttt{f64} Dual & $106$-bit Dual & Status of \texttt{f64} \\
+\midrule
+Level 2 & 28 & 23 & $0.2509397216$ & $0.2509397216$ & Consistent \\
+Level 3 & 88 & 124 & $0.2508755620$ & $0.2508755620$ & Consistent \\
+Level 3+AABB & 124 & 239 & $0.2508754067$ & $0.2508754067$ & Consistent \\
+Level 3+Cross4 & 196 & 434 & $0.2508751754$ & $0.25087538451468$ & \textbf{UNSOUND} ($-2.1\times 10^{-7}$) \\
+Full Level 4 & 244 & 593 & $0.2508749618$ & $0.25087538451398$ & \textbf{UNSOUND} ($-4.2\times 10^{-7}$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+At Level~3+Cross4 ($N = 196$, primal residual $5.7 \times 10^{-8}$) and Full Level~4 ($N = 244$, primal residual $1.7 \times 10^{-7}$), the \texttt{f64} dual solver converges prematurely with an invalid dual bound $0.2508749618$ that lies $4.2 \times 10^{-7}$ \emph{below} the exact quantum violation achieved by our explicit $d = 501$ strategy.
+In contrast, $106$-bit extended precision drives the Full Level~4 primal residual to $1.035 \times 10^{-18}$ and duality gap to $2.021 \times 10^{-19}$, reaching $0.2508753845139768$---strictly above $\beta_{\mathrm{lo}}$ by $2.4 \times 10^{-14}$ and providing an accurate starting point for exact integer NC-SOS rationalization.
+
+\section{Exact $D_4$ Symmetry Reduction and Pure-Power-of-2 NC-SOS Upper Bound}
+\label{sec:upper}
+
+\subsection{Order-8 Dihedral Symmetry and Wedderburn Decomposition}
+
+Inspection of~\eqref{eq:i3322} reveals that $I_{3322}^{\mathrm{sym}}$ is invariant under an order-$8$ dihedral symmetry group $D_4 \cong (\mathbb{Z}_2 \times \mathbb{Z}_2) \rtimes \mathbb{Z}_2$ acting by signed permutations of the six generators $\{A_0, A_1, A_2, B_0, B_1, B_2\}$, generated by three involutions:
+\begin{enumerate}
+  \item $\sigma_A$: $(A_0, A_1, A_2;\, B_0, B_1, B_2) \mapsto (A_1, A_0, A_2;\, B_0, B_1, -B_2)$,
+  \item $\sigma_B$: $(A_0, A_1, A_2;\, B_0, B_1, B_2) \mapsto (A_0, A_1, -A_2;\, B_1, B_0, B_2)$,
+  \item party exchange $\tau$: $(A_x, B_x) \mapsto (B_x, A_x)$ for $x \in \{0, 1, 2\}$, which conjugates $\sigma_A \leftrightarrow \sigma_B$ and yields the order-$4$ rotation $\tau \sigma_A$.
+\end{enumerate}
+This exact $D_4$ action decomposes the $N = 244$ full NPA Level~4 basis $\mathcal{B}_4$ (all canonical reduced words of total length $\le 4$ modulo $A_x^2 = B_y^2 = \mathbf{1}$ and $[A_x, B_y] = 0$) into five Wedderburn isotypic blocks: four $1$-dimensional irreducible representations of multiplicities $31, 30, 26, 35$ and one $2$-dimensional irreducible representation of multiplicity $61$ ($31 + 30 + 26 + 35 + 2 \times 61 = 244$).
+The $4{,}492$ canonical moments (representing $7{,}540$ distinct reduced non-commutative words) collapse to just $593$ $D_4$-orbits.
+
+\subsection{Exact Pure-Power-of-2 Rationalization and Residual Absorption}
+
+Let $\mathcal{M}_4 \in \mathbb{R}^{244 \times 244}$ be the symmetric dual Gram matrix obtained from the $106$-bit interior-point solution at Full NPA Level~4, and let $\mathbf{v} = (w_0, \dots, w_{243})^T$ be the column vector of Level~4 basis words.
+To construct an exact rational NC-SOS certificate with compact bit-length and zero floating-point error, we perform three exact steps:
+\begin{enumerate}
+  \item \textbf{Spectral truncation and dyadic rounding.} We compute the eigendecomposition of the $D_4$-invariant dual matrix in extended precision, retain all $r = 102$ eigenpairs with eigenvalue $\lambda_k > 10^{-13}$, and round each positive weight and eigenvector entry to exact dyadic rationals at denominator $D = 2^{48}$:
+  \[
+    \tilde{\lambda}_k = \frac{w_k}{D} \in \mathbb{Q}_{>0}, \qquad
+    \tilde{S}_k = \frac{1}{D}\sum_{i=0}^{243} c_{k,i} w_i, \qquad w_k \in \mathbb{Z}_{>0},\; c_{k,i} \in \mathbb{Z}.
+  \]
+  At common integer scale $G = 2 D^3 = 2^{145}$, the primary SOS polynomial $\sum_{k=0}^{101} \tilde{\lambda}_k \tilde{S}_k^\dagger \tilde{S}_k$ has exact integer coefficients $2 w_k c_{k,i} c_{k,j}$ with $13{,}938$ nonzero entries across the $102$ vectors.
+  \item \textbf{Exact 2-term diagonally-dominant (DD) residual closure.} For each non-identity canonical moment $m_\mu$ ($\mu \in \{1, \dots, 4491\}$), let $\Delta_\mu \in \mathbb{Z}$ be the exact integer discrepancy between the primary SOS sum and the target coefficient of $m_\mu$ in $-G \cdot I_{3322}^{\mathrm{sym}}$.
+  Whenever $\Delta_\mu \ne 0$ (which occurs on $3{,}794$ moments), we choose a representative basis pair $(i_\mu, j_\mu)$ with $w_{i_\mu}^\dagger w_{j_\mu} = m_\mu$ and append the exact positive 2-term square
+  \[
+    \frac{|\Delta_\mu|}{2 G} \bigl(w_{i_\mu} + s_\mu w_{j_\mu}\bigr)^\dagger \bigl(w_{i_\mu} + s_\mu w_{j_\mu}\bigr)
+    = \frac{|\Delta_\mu|}{G}\,\mathbf{1} + \frac{s_\mu |\Delta_\mu|}{2 G} \bigl(w_{i_\mu}^\dagger w_{j_\mu} + w_{j_\mu}^\dagger w_{i_\mu}\bigr),
+  \]
+  where $s_\mu = -\operatorname{sgn}(\Delta_\mu) \in \{-1, +1\}$ and we used $w_i^\dagger w_i = \mathbf{1}$ identically for every reduced word in the involution algebra.
+  Since $G = 2 D^3$ is even and every primary contribution to an off-diagonal moment carries a factor of $2$, every $|\Delta_\mu|$ is even, so $w_{\mathrm{dd},\mu} = |\Delta_\mu|/2 \in \mathbb{Z}_{>0}$ is an integer.
+  \item \textbf{Identity balance.} After absorbing all $3{,}794$ non-identity discrepancies, every non-identity word matches $-G I_{3322}^{\mathrm{sym}}$ with zero residual.
+  The exact integer identity coefficient satisfies
+  \[
+    \beta_{\mathrm{hi}} \cdot 2^{145} = 2 \cdot 2797354013334861887221413922149170556330303,
+  \]
+  reducing to the exact $142$-bit / $144$-bit rational
+  \[
+    \beta_{\mathrm{hi}} = \frac{2797354013334861887221413922149170556330303}{11150372599265311570767859136324180752990208}
+    = 0.2508753845157763\dots
+  \]
+\end{enumerate}
+
+\begin{proposition}[Universal Commuting-Operator Upper Bound]
+\label{prop:upper}
+In the $*$-algebra modulo $A_x^2 = B_y^2 = \mathbf{1}$ and $[A_x, B_y] = 0$, the exact rational identity
+\begin{equation}
+\label{eq:ncsos}
+  \beta_{\mathrm{hi}} \cdot \mathbf{1} - I_{3322}^{\mathrm{sym}}
+  = \sum_{k=0}^{101} \frac{2 w_k}{2^{145}} S_k^\dagger S_k
+    + \sum_{\mu \in \mathcal{D}} \frac{w_{\mathrm{dd},\mu}}{2^{145}} (w_{i_\mu} + s_\mu w_{j_\mu})^\dagger (w_{i_\mu} + s_\mu w_{j_\mu})
+\end{equation}
+holds with zero residual across all $7{,}540$ reduced words, with every weight strictly positive.
+Consequently, every state $\omega$ on any finite- or infinite-dimensional commuting-operator representation satisfies $\omega(I_{3322}^{\mathrm{sym}}) \le \beta_{\mathrm{hi}}$.
+\end{proposition}
+
+\section{Exact Rational Pythagorean Block-Chain Lower Bound ($d = 501$)}
+\label{sec:lower}
+
+To match Proposition~\ref{prop:upper} from below without floating-point rounding or square roots, we construct an exact rational instance of the P\'al--V\'ertesi staggered block-chain strategy~\cite{PalVertesi2010} at local dimension $d = 2m + 1 = 501$ ($m = 250$).
+
+Given $250$ integer Pythagorean parameters $(p_j, q_j, \mathrm{flip}_j)$ with $d_j = q_j^2 + p_j^2 > 0$, define
+\[
+  c_j = \frac{\pm (q_j^2 - p_j^2)}{q_j^2 + p_j^2}, \qquad
+  s_j = \frac{\pm 2 p_j q_j}{q_j^2 + p_j^2},
+\]
+where the sign is flipped when $\mathrm{flip}_j = \mathrm{true}$.
+By the polynomial identity $(q_j^2 - p_j^2)^2 + (2 p_j q_j)^2 = (q_j^2 + p_j^2)^2$, every pair satisfies $c_j^2 + s_j^2 = 1$ identically in $\mathbb{Q}$.
+We define three $501 \times 501$ real-symmetric rational matrices $A_0, A_1, A_2 \in \mathbb{Q}^{501 \times 501}$ (and set $B_x = A_x$ for $x \in \{0, 1, 2\}$):
+\begin{itemize}
+  \item $A_0$ is block-diagonal with $2\times 2$ blocks $\bigl(\begin{smallmatrix} c_j & s_j \\ s_j & -c_j \end{smallmatrix}\bigr)$ on $\{2j, 2j+1\}$ ($0 \le j < 250$) and entry $-1$ at $(500, 500)$;
+  \item $A_1$ is identical to $A_0$ with $s_j$ replaced by $-s_j$;
+  \item $A_2$ is the permutation matrix fixing index $0$ and swapping $2j+1 \leftrightarrow 2j+2$ for $0 \le j < 250$.
+\end{itemize}
+Because each $2\times 2$ block is a symmetric orthogonal reflection ($\bigl(\begin{smallmatrix} c & \pm s \\ \pm s & -c \end{smallmatrix}\bigr)^2 = (c^2+s^2) I_2 = I_2$) and $A_2$ is an involutive permutation, all six matrices satisfy $A_x^T = A_x$, $A_x^2 = I_{501}$, $B_y^T = B_y$, and $B_y^2 = I_{501}$ identically in $\mathbb{Q}$.
+
+Let $|\psi\rangle = \sum_{k=0}^{500} v_k |k\rangle \otimes |500 - k\rangle \in \mathbb{Q}^{501} \otimes \mathbb{Q}^{501}$ be our integer-amplitude anti-diagonal palindrome state ($v_{500-k} = v_k$, with $\| \psi \|^2 = \sum_{k=0}^{500} v_k^2 > 0$).
+Writing $S_A = A_0 + A_1 = \operatorname{diag}(2 c_0, -2 c_0, \dots, 2 c_{249}, -2 c_{249}, -2)$ and $D_A = A_0 - A_1$ (and similarly $S_B = S_A$, $D_B = D_A$), the operator~\eqref{eq:i3322} factors algebraically as
+\[
+  4(I_{3322}^{\mathrm{sym}} + \mathbf{1})
+  = -(S_A \otimes I + I \otimes S_B + S_A \otimes S_B) - (D_A \otimes B_2 + A_2 \otimes D_B).
+\]
+Since $S_A$ and $S_B$ are purely diagonal while $D_A$ and $B_2$ pair complementary anti-diagonal indices $(2j, 2j+1)$, the full $501^2$-dimensional bipartite expectation reduces \emph{exact-algebraically} to the linear tridiagonal sum
+\begin{equation}
+\label{eq:tridiag}
+  4 \langle \psi | (I_{3322}^{\mathrm{sym}} + \mathbf{1}) | \psi \rangle
+  = \sum_{k=0}^{500} -\bigl(s_k + s_{500-k} + s_k s_{500-k}\bigr) v_k^2
+    + \sum_{j=0}^{249} -4 s_j \bigl(v_{2j} v_{2j+1} + v_{500-2j} v_{499-2j}\bigr),
+\end{equation}
+where $s_k = (S_A)_{k,k}$.
+Evaluating~\eqref{eq:tridiag} in exact rational arithmetic gives a $4{,}366$-bit / $4{,}368$-bit rational violation
+\[
+  \frac{\langle \psi | I_{3322}^{\mathrm{sym}} | \psi \rangle}{\langle \psi | \psi \rangle}
+  = 0.2508753845139523\dots
+  \;>\; \frac{2508753845139523}{10^{16}}.
+\]
+
+\section{Pure-Kernel Lean 4.36.0 Verification and Independent Audit}
+\label{sec:lean}
+
+To eliminate every link of the floating-point and solver toolchain from the trusted computing base, we formalize both Proposition~\ref{prop:upper} and the $d = 501$ lower bound of Section~\ref{sec:lower} from scratch in Lean~4.36.0 with \textbf{zero external dependencies} (no Mathlib), zero \texttt{sorry}, and zero \texttt{native\_decide} (every computational check runs through the kernel reducer via \texttt{decide +kernel}).
+
+\subsection{Module Architecture}
+
+The Lean~4.36.0 formalization under \texttt{lean/I3322/} is organized into seven layers:
+\begin{itemize}
+  \item \texttt{Algebra.lean}: defines generators \texttt{Gen}, reduced words \texttt{NcWord}, canonical word reduction \texttt{canonWord} modulo $A_x^2 = B_y^2 = \mathbf{1}$ and $[A_x, B_y] = 0$, adjoint \texttt{adjWord}, ordered commutative rings \texttt{OrderedCommRing R}, abstract commuting-operator quantum states \texttt{QuantumState r}, depth-$8$ constant-time binary tries \texttt{CTrie}, zero-skipping integer triple dot product \texttt{dot3}, and balanced bottom-up sorted pair merging \texttt{mergeAll} with formal sum-preservation proofs.
+  \item \texttt{Soundness.lean}: proves the universal upper-bound soundness theorem \texttt{master\_cqc\_upper\_bound}, lifting moment-sharded integer equations, positivity checks, word reductions, and the exact partition of all $29{,}890$ pairs $(i \le j < 244)$ to $\omega(I_{3322}^{\mathrm{sym}}) \le \beta_{\mathrm{hi}}$ for every \texttt{QuantumState} over every ordered commutative ring.
+  \item \texttt{RatQ.lean} and \texttt{FiniteStrategy.lean}: build the exact rational field \texttt{RatQ} as a quotient of integer pairs, define \texttt{FiniteQuantumStrategy} with explicit symmetry ($M^T = M$) and involution ($M^2 = I_d$) proofs in $\mathbb{Q}^d \otimes \mathbb{Q}^d$, prove \texttt{toQuantumState} showing every finite-dimensional strategy is a valid \texttt{QuantumState}, and prove the tridiagonal identity~\eqref{eq:tridiag} together with the lower-bound soundness theorem.
+  \item \texttt{LowerBound.lean}: instantiates \texttt{witnessStrategy} of dimension $d = 501$ and verifies $\beta_Q(I_{3322}) \ge 2508753845139523 / 10^{16}$ in the kernel using integer floor witnesses at scale $10^{20}$ (avoiding division in kernel reduction).
+  \item \texttt{UpperData.lean} and \texttt{Shard00.lean}--\texttt{Shard19.lean} (in \texttt{UpperShards/}): pack the $4{,}491$ non-identity moments into $20$ cell-balanced parallel shards ($1{,}482$--$1{,}483$ cells per shard), each independently verifying its moment equations, word reductions, DD square validity, DD weight sum, and Bell target filter via \texttt{decide +kernel}.
+  \item \texttt{UpperBound.lean}, \texttt{Main.lean}, and \texttt{CheckAxioms.lean}: assemble all $20$ shards, verify the exact $29{,}890$-cell partition and identity moment balance, prove the combined master theorem \texttt{i3322\_quantum\_sandwich}, and audit axioms via \texttt{\#print axioms}.
+\end{itemize}
+
+\subsection{Axiom Audit and Independent Python Verifier}
+
+Table~\ref{tab:axioms} summarizes the verified master theorems and their exact Lean~4.36.0 kernel axiom footprint.
+In addition, \texttt{python/verify\_i3322.py} uses strictly the Python~3 standard library (\texttt{fractions}, \texttt{json}, \texttt{hashlib}) to verify SHA-256 checksums, explicitly build all $501 \times 501$ matrices over $\mathbb{Q}$ to check $A_x^T = A_x$, $A_x^2 = I_{501}$, and the full tensor-product Rayleigh quotient, and expand~\eqref{eq:ncsos} from scratch across all $7{,}540$ reduced words with zero residual.
+
+\begin{table}[h]
+\centering
+\caption{Master theorems verified in pure-kernel Lean~4.36.0 (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}). Every theorem depends strictly on \texttt{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:axioms}
+\smallskip
+{\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Theorem & Certified Mathematical Statement \\
+\midrule
+\texttt{i3322\_lower\_bound} & $\exists S \in \mathcal{Q}_{501},\; \omega_S(I_{3322}^{\mathrm{sym}}) \ge 0.2508753845139523$ \\
+\texttt{i3322\_cqc\_upper\_bound} & $\forall \omega \in \mathcal{C}_{qc},\; \omega(I_{3322}^{\mathrm{sym}}) \le \beta_{\mathrm{hi}}$ \\
+\texttt{i3322\_cqc\_upper\_bound\_decimal} & $\forall \omega \in \mathcal{C}_{qc},\; \omega(I_{3322}^{\mathrm{sym}}) \le 0.2508753845157764$ \\
+\texttt{i3322\_sandwich\_width} & $\beta_{\mathrm{hi}} - \beta_{\mathrm{lo}} < 1.825 \times 10^{-12}$ \\
+\texttt{i3322\_quantum\_sandwich} & Combined two-sided sandwich and width bound \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Summary and Conclusion}
+\label{sec:conclusion}
+
+Table~\ref{tab:summary} summarizes the final certified sandwich for $I_{3322}$.
+All certificates, checksums, pure-kernel Lean~4.36.0 proof files, and the independent Python standard-library verifier are publicly archived and continuously verified in GitHub Actions CI.
+
+\begin{table}[h]
+\centering
+\caption{Summary of the exact rational two-sided quantum sandwich for $I_{3322}$.}
+\label{tab:summary}
+\smallskip
+{\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Certified Value \\
+\midrule
+Lower bound witness & $d = 501$ symmetric ($B_x = A_x$) Pythagorean block-chain ($250$ blocks) \\
+Certified lower bound $\beta_{\mathrm{lo}}$ & $2508753845139523 / 10^{16} = 0.2508753845139523$ \\
+Upper bound witness & Full NPA Level~4 ($N = 244$, $D_4$ blocks $[31,30,26,35,61]$, scale $2^{145}$) \\
+NC-SOS decomposition & $102$ primary squares ($13{,}938$ nnz) + $3{,}794$ DD squares ($0$ residual) \\
+Certified upper bound $\beta_{\mathrm{hi}}$ & $0.2508753845157763\dots < 0.2508753845157764$ \\
+Exact sandwich width & $1.824054 \times 10^{-12}$ ($12$ exact digits: $0.25087538451\dots$) \\
+Formal proof kernel & Lean~4.36.0, zero Mathlib, $20$ parallel \texttt{decide +kernel} shards \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Acknowledgments.}
+The author acknowledges the use of Google Gemini Neon for assistance with formalization engineering, symbolic certificate structuring, and verification workflows.
+
+\begin{thebibliography}{9}
+
+\bibitem{CollinsGisin2004}
+D.~Collins and N.~Gisin,
+\emph{A relevant two qubit Bell inequality inequivalent to the CHSH inequality},
+Journal of Physics A: Mathematical and General \textbf{37}(5), 1775--1787 (2004).
+
+\bibitem{NPA2007}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'in,
+\emph{Bounding the set of quantum correlations},
+Physical Review Letters \textbf{98}(1), 010401 (2007).
+
+\bibitem{NPA2008}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'in,
+\emph{A convergent hierarchy of semidefinite programs characterizing the set of quantum correlations},
+New Journal of Physics \textbf{10}(7), 073013 (2008).
+
+\bibitem{PalVertesi2010}
+K.~F.~P\'al and T.~V\'ertesi,
+\emph{Maximal violation of a bipartite three-setting, two-outcome Bell inequality using infinite-dimensional quantum systems},
+Physical Review A \textbf{82}(2), 022116 (2010).
+
+\bibitem{JNVWY2020}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright, and H.~Yuen,
+\emph{$\mathrm{MIP}^* = \mathrm{RE}$},
+arXiv:2001.04383 (2020).
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE 28}, LNCS 12699, pp.~625--635, Springer (2021).
+
+\bibitem{Pauwels2026}
+J.~Pauwels et al.,
+\emph{Infinite-dimensionality of maximal quantum violations of the $I_{3322}$ Bell inequality},
+preprint (2026).
+
+\end{thebibliography}
+
+\end{document}

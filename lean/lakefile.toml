@@ -1,0 +1,9 @@
+name = "i3322_quantum_sandwich"
+version = "0.1.0"
+defaultTargets = ["I3322", "CheckAxioms"]
+
+[[lean_lib]]
+name = "I3322"
+
+[[lean_lib]]
+name = "CheckAxioms"

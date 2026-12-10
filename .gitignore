@@ -1,0 +1,29 @@
+# Proprietary local discovery engines & private experiments (NEVER publish)
+rust/
+engine/
+private/
+search/
+scratch/
+*.local.*
+
+# Lean / Lake build outputs
+lean/.lake/
+.lake/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# LaTeX intermediates
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+
+# OS metadata
+.DS_Store
