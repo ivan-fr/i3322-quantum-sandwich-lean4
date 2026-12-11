@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-The Collins--Gisin $I_{3322}$ Bell inequality is the simplest bipartite two-outcome Bell inequality whose maximal quantum violation requires infinite-dimensional Hilbert spaces, and its exact quantum supremum $\beta_Q(I_{3322})$ remains an open mathematical constant.
+The Collins--Gisin $I_{3322}$ Bell inequality is the simplest bipartite two-outcome Bell inequality whose maximal quantum violation requires infinite-dimensional Hilbert spaces, and no elementary closed-form expression for its quantum supremum $\beta_Q(I_{3322})$ is known.
 We establish a formally verified, two-sided exact rational quantum sandwich
 \begin{align*}
   \frac{2508753845139523}{10^{16}}
@@ -44,13 +44,14 @@ The complete two-sided proof is machine-checked inside the pure Lean~4.36.0 kern
 Bell inequalities separate local hidden-variable correlations from quantum correlations achievable by spatially separated observers~\cite{CollinsGisin2004}.
 While the Clauser--Horne--Shimony--Holt (CHSH) inequality is saturated by a single two-qubit singlet state, Collins and Gisin~\cite{CollinsGisin2004} introduced the minimal three-setting, two-outcome bipartite facet inequality $I_{3322}$, whose quantum behavior is dramatically richer.
 P\'al and V\'ertesi~\cite{PalVertesi2010} produced a sequence of staggered block-chain quantum strategies whose violations converge numerically toward $\approx 0.2508753845\dots$ and conjectured that no finite-dimensional Hilbert space attains the supremum $\beta_Q(I_{3322})$.
-This infinite-dimensionality conjecture was recently resolved in the affirmative~\cite{Pauwels2026}, yet an exact closed-form expression for $\beta_Q(I_{3322})$ remains unknown.
+This infinite-dimensionality conjecture was recently resolved in a series of breakthroughs in August--September 2026: Pauwels~\cite{Pauwels2026} proved that no finite-dimensional quantum strategy attains $\beta_Q(I_{3322})$ (formalizing the core structural reduction in Lean~4), Krohn-Grimberghe~\cite{KrohnGrimberghe2026} characterized $\beta_Q(I_{3322}) = \beta_{\mathcal{C}_{qc}}(I_{3322})$ via an analytic Jacobi characteristic map and isolated its value to width $10^{-55}$ ($0.2508753845139765\dots$) by computer-assisted interval verification, and Douglas~\cite{Douglas2026} established spatial attainment on $\ell^2(\mathbb{Z}) \otimes \ell^2(\mathbb{Z})$ together with logarithmic dimension complexity $D(\varepsilon) = \Theta(\log(1/\varepsilon))$.
+Yet no elementary closed-form expression for $\beta_Q(I_{3322})$ is known, and existing high-precision enclosures rely on analytic dynamical-systems proofs or floating-point/interval arithmetic outside a proof assistant's kernel.
 
 To bound quantum violations from above in arbitrary finite- and infinite-dimensional Hilbert spaces, Navascu\'es, Pironio, and Ac\'in~\cite{NPA2007,NPA2008} introduced the NPA semidefinite programming (SDP) hierarchy for the commuting-operator correlation set $\mathcal{C}_{qc}$, which contains all tensor-product quantum correlations $\mathcal{C}_q$~\cite{JNVWY2020}.
 Published numerical NPA upper bounds for $I_{3322}$ reach $\approx 0.25093972$ at Level~2, $\approx 0.2508755620$ at Level~3, and $\approx 0.2508753845$ at Level~4.
 However, at the $10^{-8}$--$10^{-12}$ precision scale of NPA Level~4, floating-point SDP solvers are neither formally sound nor even numerically trustworthy: as we demonstrate in Section~\ref{sec:unsound}, standard IEEE-754 \texttt{f64} dual solutions actually drop \emph{below} the achievable finite-dimensional quantum violation.
 
-In this work, we eliminate floating-point trust entirely by constructing and formally verifying both sides of a twelve-digit exact rational sandwich for $I_{3322}$ inside the pure kernel of Lean~4.36.0~\cite{Lean4} with zero external library dependencies.
+In this work, we provide a complementary, completely self-contained formalization that eliminates floating-point and external-solver trust from the trusted computing base: we construct and formally verify both sides of a twelve-digit exact rational sandwich for $I_{3322}$ end-to-end inside the pure kernel of Lean~4.36.0~\cite{Lean4} with zero external library dependencies (no Mathlib), using solely an explicit $d = 501$ rational Pythagorean strategy and a direct full NPA Level~4 NC-SOS identity over $\mathcal{C}_{qc}$ (in full agreement with~\cite{KrohnGrimberghe2026}).
 
 \subsection{Symmetric Correlation Form of $I_{3322}$}
 
@@ -321,9 +322,19 @@ L.~de~Moura and S.~Ullrich,
 in \emph{Automated Deduction -- CADE 28}, LNCS 12699, pp.~625--635, Springer (2021).
 
 \bibitem{Pauwels2026}
-J.~Pauwels et al.,
-\emph{Infinite-dimensionality of maximal quantum violations of the $I_{3322}$ Bell inequality},
-preprint (2026).
+J.~Pauwels,
+\emph{The quantum supremum of the $I_{3322}$ Bell inequality is not attained in finite dimension},
+arXiv:2608.29734 (2026).
+
+\bibitem{KrohnGrimberghe2026}
+A.~Krohn-Grimberghe,
+\emph{Certified exact identification of the $I_{3322}$ quantum value},
+arXiv:2609.29693 (2026).
+
+\bibitem{Douglas2026}
+S.~Douglas,
+\emph{The $I_{3322}$ quantum value is attained spatially but not in finite dimension},
+arXiv:2609.05555 (2026).
 
 \end{thebibliography}
 
