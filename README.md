@@ -1,4 +1,4 @@
-# I_3322 Twelve-Digit Pure-Kernel Lean 4 Quantum Sandwich
+# A Pure-Kernel Lean 4 Two-Sided Quantum Sandwich for the I_3322 Bell Inequality
 
 [![CI](https://github.com/ivan-fr/i3322-quantum-sandwich-lean4/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/i3322-quantum-sandwich-lean4/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25068509.svg)](https://doi.org/10.5281/zenodo.25068509)
@@ -8,7 +8,7 @@
 **Author:** Ivan Besevic (Independent Researcher, ORCID [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))  
 **Archive & Preprint:** Zenodo [`10.5281/zenodo.25068509`](https://zenodo.org/records/25068509) (Concept DOI [`10.5281/zenodo.25068508`](https://doi.org/10.5281/zenodo.25068508)) | HexagonMath [`hexagon:2612.01128`](https://hexagonmath.org/2612.01128) | [paper/main.pdf](paper/main.pdf)
 
-This repository contains a **zero-Mathlib, zero-`sorry`, zero-`native_decide`, pure-kernel Lean 4.36.0** formal proof and an independent **zero-float Python 3 standard-library verifier** establishing a **12-digit exact rational two-sided quantum sandwich** for the Collins–Gisin $I_{3322}$ Bell inequality across ALL finite- and infinite-dimensional commuting-operator Hilbert spaces ($\mathcal{C}_{qc}$):
+This repository contains a **zero-Mathlib, zero-`sorry`, zero-`native_decide`, pure-kernel Lean 4.36.0** formal proof and an independent **zero-float Python 3 standard-library verifier** establishing an **exact rational two-sided quantum sandwich** for the Collins–Gisin $I_{3322}$ Bell inequality across ALL finite- and infinite-dimensional commuting-operator Hilbert spaces ($\mathcal{C}_{qc}$):
 
 $$
 \frac{2508753845139523}{10^{16}}
@@ -23,11 +23,11 @@ Numerically:
 0.2508753845139523  <=  beta_Q(I_3322)  <=  beta_{C_qc}(I_3322)  <=  0.2508753845157764
 ```
 
-- **Certified sandwich width:** $1.824054 \times 10^{-12}$ ($< 1.825 \times 10^{-12}$, locking **12 exact decimal digits**: `0.25087538451...`).
+- **Certified width:** $< 1.825 \times 10^{-12}$. Both endpoints have the same first **11 decimal places** under truncation (`0.25087538451`). Their twelfth digits are 3 and 5.
 - **Lower bound:** Explicit $d = 501$ real-symmetric bipartite quantum strategy in $\mathbb{Q}^{501} \otimes \mathbb{Q}^{501}$ ($B_x = A_x$, $A_x^T = A_x$, $A_x^2 = I_{501}$) constructed from 250 exact rational Pythagorean $2 \times 2$ reflection blocks and an anti-diagonal palindrome state.
 - **Upper bound:** Exact rational Full NPA Level 4 non-commutative sum-of-squares (NC-SOS) identity ($N = 244$, $D_4$ order-8 Wedderburn blocks $[31, 30, 26, 35, 61]$, 4,492 canonical moments, 7,540 reduced words, common scale $2^{145}$, 102 positive primary squares + 3,794 positive 2-term diagonally-dominant squares, identically zero integer residual).
 - **Floating-point unsoundness note:** Standard IEEE-754 `f64` primal-dual SDP solvers fail soundly at Full NPA Level 4, returning an invalid dual bound `0.2508749618` that drops $4.2 \times 10^{-7}$ *below* the certified finite-dimensional quantum lower bound. Our proof eliminates floating-point trust completely.
-- **Context & related 2026 work:** Finite-dimensional non-attainment and spatial attainment for $I_{3322}$ were recently established by Pauwels (`arXiv:2608.29734`), Krohn-Grimberghe (`arXiv:2609.29693`, isolating the value to width $10^{-55}$ starting `0.2508753845139765...` via a computer-assisted Jacobi-map proof), and Douglas (`arXiv:2609.05555`, proving spatial attainment and $D(\varepsilon) = \Theta(\log(1/\varepsilon))$). No elementary closed form is known; our complementary contribution is a **self-contained, twelve-digit exact rational two-sided sandwich verified end-to-end inside the pure Lean 4.36.0 kernel (zero Mathlib)** directly via an explicit $d = 501$ Pythagorean strategy and a Full NPA Level 4 NC-SOS certificate over $\mathcal{C}_{qc}$.
+- **Context & related 2026 work:** Finite-dimensional non-attainment and spatial attainment for $I_{3322}$ were recently established by Pauwels (`arXiv:2608.29734`), Krohn-Grimberghe (`arXiv:2609.29693`, isolating the value to width $10^{-55}$ starting `0.2508753845139765...` via a computer-assisted Jacobi-map proof), and Douglas (`arXiv:2609.05555`, proving spatial attainment and $D(\varepsilon) = \Theta(\log(1/\varepsilon))$). No elementary closed form is known; our complementary contribution is a **self-contained, exact rational two-sided sandwich verified end-to-end inside the pure Lean 4.36.0 kernel (zero Mathlib)** directly via an explicit $d = 501$ Pythagorean strategy and a Full NPA Level 4 NC-SOS certificate over $\mathcal{C}_{qc}$.
 
 ## Repository Layout
 

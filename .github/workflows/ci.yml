@@ -18,6 +18,7 @@ jobs:
           python-version: "3.12"
       - name: Verify SHA-256 and exact rational certificates
         run: python3 python/verify_i3322.py
+      - run: python3 python/test_interval.py
 
   lean-core:
     name: Lean 4.36.0 Core & Lower Bound

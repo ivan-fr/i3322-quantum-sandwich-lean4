@@ -4,8 +4,8 @@ import I3322.UpperBound
 /-!
   Master Two-Sided Pure-Kernel Quantum Sandwich Theorem for the I_3322 Bell Inequality.
 
-  Locks the unknown infinite-dimensional quantum supremum beta_Q(I_3322) and
-  commuting-operator supremum beta_{C_qc}(I_3322) to 12 exact decimal digits:
+  Encloses the finite-dimensional quantum supremum beta_Q(I_3322) and
+  commuting-operator supremum beta_{C_qc}(I_3322) in an interval with 11 shared decimal places under truncation:
 
     0.2508753845139523 <= beta_Q(I_3322) <= beta_{C_qc}(I_3322) <= 0.2508753845157764
 
@@ -34,7 +34,7 @@ theorem i3322_bounds_consistent :
     2. Upper bound: for EVERY ordered commutative ring R and EVERY commuting-operator
        quantum state `st` in ANY finite- or infinite-dimensional Hilbert space (C_qc),
        `omega(I_3322^sym) <= betaHiNum / betaHiDen = 0.2508753845157763...`.
-    3. Gap bound: `beta_hi - beta_lo < 1.825 * 10^(-12)` (12 exact digits locked). -/
+    3. Gap bound: `beta_hi - beta_lo < 1.825 * 10^(-12)`. -/
 theorem i3322_quantum_sandwich :
     (∃ (S : FiniteQuantumStrategy 501),
       RatQ.le (RatQ.ofInt (4 * betaLoNum))

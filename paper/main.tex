@@ -5,12 +5,13 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 \usepackage{microtype}
+\setlength{\emergencystretch}{2em}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
 
-\title{A Twelve-Digit Pure-Kernel Lean 4 Quantum Sandwich\\for the $I_{3322}$ Bell Inequality}
+\title{A Pure-Kernel Lean 4 Two-Sided Quantum Sandwich\\for the $I_{3322}$ Bell Inequality}
 
 \author{Ivan Besevic\\
 \small Independent Researcher\\
@@ -31,7 +32,7 @@ We establish a formally verified, two-sided exact rational quantum sandwich
   \;\le\; \beta_{\mathcal{C}_{qc}}(I_{3322}) \\
   &\;\le\; \frac{2797354013334861887221413922149170556330303}{11150372599265311570767859136324180752990208},
 \end{align*}
-numerically $0.2508753845139523 \le \beta_Q(I_{3322}) \le \beta_{\mathcal{C}_{qc}}(I_{3322}) \le 0.2508753845157764$, with certified width $1.824054 \times 10^{-12}$, locking the first twelve decimal digits ($0.25087538451\dots$) unconditionally across all finite- and infinite-dimensional commuting-operator Hilbert spaces.
+numerically $0.2508753845139523 \le \beta_Q(I_{3322}) \le \beta_{\mathcal{C}_{qc}}(I_{3322}) \le 0.2508753845157764$, with certified width below $1.825 \times 10^{-12}$. The endpoints share the first eleven decimal places ($0.25087538451\dots$) and differ at the twelfth.
 The lower bound is realized by an explicit $501$-dimensional real-symmetric bipartite quantum strategy in $\mathbb{Q}^{501} \otimes \mathbb{Q}^{501}$ constructed from $250$ exact rational Pythagorean $2\times 2$ reflection blocks ($A_x^T = A_x$, $A_x^2 = I_{501}$, $B_y = A_y$) and an anti-diagonal palindrome state.
 The upper bound is certified by an exact rational non-commutative sum-of-squares (NC-SOS) identity at full Navascu\'es--Pironio--Ac\'in (NPA) Level~4 ($N = 244$, $4{,}492$ canonical moments, $7{,}540$ reduced words), extracted via order-$8$ dihedral ($D_4$) Wedderburn block-diagonalization, $106$-bit extended-precision primal-dual interior-point optimization, and exact dyadic $LDL^T$ rationalization at common scale $2^{145}$ using $102$ primary squares and $3{,}794$ two-term diagonally-dominant squares with identically zero integer residual.
 We also document that standard IEEE-754 double-precision (\texttt{f64}) SDP solvers fail soundly at NPA Level~4, returning a dual bound $0.2508749618$ that falls strictly below the true quantum value by $4.2 \times 10^{-7}$.
@@ -51,7 +52,7 @@ To bound quantum violations from above in arbitrary finite- and infinite-dimensi
 Published numerical NPA upper bounds for $I_{3322}$ reach $\approx 0.25093972$ at Level~2, $\approx 0.2508755620$ at Level~3, and $\approx 0.2508753845$ at Level~4.
 However, at the $10^{-8}$--$10^{-12}$ precision scale of NPA Level~4, floating-point SDP solvers are neither formally sound nor even numerically trustworthy: as we demonstrate in Section~\ref{sec:unsound}, standard IEEE-754 \texttt{f64} dual solutions actually drop \emph{below} the achievable finite-dimensional quantum violation.
 
-In this work, we provide a complementary, completely self-contained formalization that eliminates floating-point and external-solver trust from the trusted computing base: we construct and formally verify both sides of a twelve-digit exact rational sandwich for $I_{3322}$ end-to-end inside the pure kernel of Lean~4.36.0~\cite{Lean4} with zero external library dependencies (no Mathlib), using solely an explicit $d = 501$ rational Pythagorean strategy and a direct full NPA Level~4 NC-SOS identity over $\mathcal{C}_{qc}$ (in full agreement with~\cite{KrohnGrimberghe2026}).
+In this work, we provide a complementary, completely self-contained formalization that eliminates floating-point and external-solver trust from the trusted computing base: we construct and formally verify both sides of an exact rational sandwich for $I_{3322}$ end-to-end inside the pure kernel of Lean~4.36.0~\cite{Lean4} with zero external library dependencies (no Mathlib), using solely an explicit $d = 501$ rational Pythagorean strategy and a direct full NPA Level~4 NC-SOS identity over $\mathcal{C}_{qc}$ (in full agreement with~\cite{KrohnGrimberghe2026}).
 
 \subsection{Symmetric Correlation Form of $I_{3322}$}
 
@@ -69,7 +70,7 @@ Writing projectors as $P_x = (\mathbf{1} + A_x)/2$ and $Q_y = (\mathbf{1} + B_y)
 \end{equation}
 The local classical maximum of~\eqref{eq:i3322} is $0$, the two-qubit maximum is $1/4 = 0.25$, and the infinite-dimensional quantum supremum satisfies $\beta_Q(I_{3322}) > 1/4$.
 
-\begin{theorem}[Certified Twelve-Digit Quantum Sandwich for $I_{3322}$]
+\begin{theorem}[Certified Quantum Sandwich for $I_{3322}$]
 \label{thm:main}
 Let $\beta_Q(I_{3322})$ denote the supremum of $\langle \psi | I_{3322}^{\mathrm{sym}}(A \otimes B) | \psi \rangle$ over all finite-dimensional tensor-product quantum strategies, and let $\beta_{\mathcal{C}_{qc}}(I_{3322})$ denote the supremum of $\omega(I_{3322}^{\mathrm{sym}})$ over all states $\omega$ on the commuting-operator $*$-algebra generated by self-adjoint involutions $A_0, A_1, A_2, B_0, B_1, B_2$ with $[A_x, B_y] = 0$.
 Then
@@ -152,7 +153,7 @@ To construct an exact rational NC-SOS certificate with compact bit-length and ze
   \]
   where $s_\mu = -\operatorname{sgn}(\Delta_\mu) \in \{-1, +1\}$ and we used $w_i^\dagger w_i = \mathbf{1}$ identically for every reduced word in the involution algebra.
   Since $G = 2 D^3$ is even and every primary contribution to an off-diagonal moment carries a factor of $2$, every $|\Delta_\mu|$ is even, so $w_{\mathrm{dd},\mu} = |\Delta_\mu|/2 \in \mathbb{Z}_{>0}$ is an integer.
-  \item \textbf{Identity balance.} After absorbing all $3{,}794$ non-identity discrepancies, every non-identity word matches $-G I_{3322}^{\mathrm{sym}}$ with zero residual.
+  \item \textbf{Identity balance.} After correcting $3{,}794$ discrepancies, all non-identity coefficients match those of $-G I_{3322}^{\mathrm{sym}}$ with zero residual.
   The exact integer identity coefficient satisfies
   \[
     \beta_{\mathrm{hi}} \cdot 2^{145} = 2 \cdot 2797354013334861887221413922149170556330303,
@@ -228,7 +229,7 @@ To eliminate every link of the floating-point and solver toolchain from the trus
 The Lean~4.36.0 formalization under \texttt{lean/I3322/} is organized into seven layers:
 \begin{itemize}
   \item \texttt{Algebra.lean}: defines generators \texttt{Gen}, reduced words \texttt{NcWord}, canonical word reduction \texttt{canonWord} modulo $A_x^2 = B_y^2 = \mathbf{1}$ and $[A_x, B_y] = 0$, adjoint \texttt{adjWord}, ordered commutative rings \texttt{OrderedCommRing R}, abstract commuting-operator quantum states \texttt{QuantumState r}, depth-$8$ constant-time binary tries \texttt{CTrie}, zero-skipping integer triple dot product \texttt{dot3}, and balanced bottom-up sorted pair merging \texttt{mergeAll} with formal sum-preservation proofs.
-  \item \texttt{Soundness.lean}: proves the universal upper-bound soundness theorem \texttt{master\_cqc\_upper\_bound}, lifting moment-sharded integer equations, positivity checks, word reductions, and the exact partition of all $29{,}890$ pairs $(i \le j < 244)$ to $\omega(I_{3322}^{\mathrm{sym}}) \le \beta_{\mathrm{hi}}$ for every \texttt{QuantumState} over every ordered commutative ring.
+  \item \texttt{Soundness.lean}: proves \texttt{master\_cqc\_upper\_bound}. This theorem lifts moment-sharded integer equations, positivity checks, word reductions, and the exact partition of all $29{,}890$ pairs $(i \le j < 244)$ to $\omega(I_{3322}^{\mathrm{sym}}) \le \beta_{\mathrm{hi}}$ for every \texttt{QuantumState} over every ordered commutative ring.
   \item \texttt{RatQ.lean} and \texttt{FiniteStrategy.lean}: build the exact rational field \texttt{RatQ} as a quotient of integer pairs, define \texttt{FiniteQuantumStrategy} with explicit symmetry ($M^T = M$) and involution ($M^2 = I_d$) proofs in $\mathbb{Q}^d \otimes \mathbb{Q}^d$, prove \texttt{toQuantumState} showing every finite-dimensional strategy is a valid \texttt{QuantumState}, and prove the tridiagonal identity~\eqref{eq:tridiag} together with the lower-bound soundness theorem.
   \item \texttt{LowerBound.lean}: instantiates \texttt{witnessStrategy} of dimension $d = 501$ and verifies $\beta_Q(I_{3322}) \ge 2508753845139523 / 10^{16}$ in the kernel using integer floor witnesses at scale $10^{20}$ (avoiding division in kernel reduction).
   \item \texttt{UpperData.lean} and \texttt{Shard00.lean}--\texttt{Shard19.lean} (in \texttt{UpperShards/}): pack the $4{,}491$ non-identity moments into $20$ cell-balanced parallel shards ($1{,}482$--$1{,}483$ cells per shard), each independently verifying its moment equations, word reductions, DD square validity, DD weight sum, and Bell target filter via \texttt{decide +kernel}.
@@ -280,7 +281,7 @@ Certified lower bound $\beta_{\mathrm{lo}}$ & $2508753845139523 / 10^{16} = 0.25
 Upper bound witness & Full NPA Level~4 ($N = 244$, $D_4$ blocks $[31,30,26,35,61]$, scale $2^{145}$) \\
 NC-SOS decomposition & $102$ primary squares ($13{,}938$ nnz) + $3{,}794$ DD squares ($0$ residual) \\
 Certified upper bound $\beta_{\mathrm{hi}}$ & $0.2508753845157763\dots < 0.2508753845157764$ \\
-Exact sandwich width & $1.824054 \times 10^{-12}$ ($12$ exact digits: $0.25087538451\dots$) \\
+Certified width & $< 1.825 \times 10^{-12}$ (common prefix $0.25087538451\dots$) \\
 Formal proof kernel & Lean~4.36.0, zero Mathlib, $20$ parallel \texttt{decide +kernel} shards \\
 \bottomrule
 \end{tabular}}

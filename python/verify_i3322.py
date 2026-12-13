@@ -210,7 +210,7 @@ def verify_lower_bound(path: Path) -> Fraction:
 
     print(
         f"[PASS] Lower bound verified in exact Q (d={d}, B_x=A_x, A_x^T=A_x, A_x^2=I_{d}): "
-        f"beta_lo = {float(beta_lo):.16f}"
+        f"beta_lo = {format_exact_decimal(beta_lo)}..."
     )
     return beta_lo
 
@@ -299,7 +299,7 @@ def verify_upper_bound(path: Path) -> Fraction:
     print(
         f"[PASS] Upper bound NC-SOS identity verified with ZERO residual across {len(all_words)} reduced words "
         f"({len(prim)} primary + {len(dd_squares)} DD squares, scale=2^{global_pow2}): "
-        f"beta_hi = {float(beta_hi):.16f}"
+        f"beta_hi = {format_exact_decimal(beta_hi)}..."
     )
     return beta_hi
 
@@ -310,6 +310,18 @@ def format_exact_decimal(q: Fraction, digits: int = 16) -> str:
     return f"{whole}.{frac:0{digits}d}"
 
 
+def check_published_interval(strategy: Fraction, upper: Fraction) -> Fraction:
+    # Lean uses a decimal lower bound slightly below the witness expectation.
+    lower = Fraction(2508753845139523, 10**16)
+    if not lower <= strategy < upper < Fraction(2508753845157764, 10**16):
+        raise ValueError("Witnesses do not support the published interval")
+    if upper - lower >= Fraction(1825, 10**15):
+        raise ValueError("Published width bound failed")
+    if (int(lower * 10**12), int(upper * 10**12)) != (250875384513, 250875384515):
+        raise ValueError("Expected eleven shared decimals and distinct twelfth digits")
+    return upper - lower
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     data_dir = repo_root / "data"
@@ -318,12 +330,13 @@ def main() -> int:
     beta_hi = verify_upper_bound(data_dir / "i3322_upper_nc_sos.json")
     if not (beta_lo < beta_hi):
         raise RuntimeError(f"Invalid sandwich: beta_lo={beta_lo} >= beta_hi={beta_hi}")
-    width = beta_hi - beta_lo
+    width = check_published_interval(beta_lo, beta_hi)
     print()
     print("=== CERTIFIED EXACT RATIONAL TWO-SIDED QUANTUM SANDWICH FOR I_3322 ===")
     print(f"  beta_lo = {format_exact_decimal(beta_lo, 16)}...  ({beta_lo.numerator.bit_length()}-bit / {beta_lo.denominator.bit_length()}-bit)")
     print(f"  beta_hi = {format_exact_decimal(beta_hi, 16)}...  ({beta_hi.numerator.bit_length()}-bit / {beta_hi.denominator.bit_length()}-bit)")
-    print(f"  width   = {float(width):.6e}")
+    print(f"  published width = {format_exact_decimal(width, 24)}... < 1.825e-12")
+    print("  common prefix = 0.25087538451 (11 decimal places under truncation)")
     print("ALL ZERO-FLOAT CHECKS PASSED.")
     return 0
 
